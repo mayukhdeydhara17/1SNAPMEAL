@@ -1,17 +1,54 @@
+
 {% extends "auth_base.html" %}
+
 {% block title %}Log in{% endblock %}
+
 {% block content %}
+
 <p class="eyebrow">WELCOME BACK</p>
 <h2>Log in to SnapMeal</h2>
-{% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+
+{% if error %}
+  <div class="form-error" role="alert">{{ error }}</div>
+{% endif %}
+
 <form method="post" action="{{ url_for('login') }}" novalidate>
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input
+    type="hidden"
+    name="csrf_token"
+    value="{{ csrf_token() }}"
+  >
+
   <label for="email">Email</label>
-  <input id="email" name="email" type="email" value="{{ email }}" autocomplete="email" required autofocus>
+  <input
+    id="email"
+    name="email"
+    type="email"
+    value="{{ email or '' }}"
+    autocomplete="email"
+    required
+    autofocus
+  >
+
   <label for="password">Password</label>
-  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <input
+    id="password"
+    name="password"
+    type="password"
+    autocomplete="current-password"
+    required
+  >
+
   <button type="submit">Log in</button>
 </form>
-<p class="auth-switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
-<p class="auth-switch"><a href="{{ url_for('index') }}">← Continue without an account</a></p>
+
+<p class="auth-switch">
+  New here?
+  <a href="{{ url_for('register') }}">Create an account</a>
+</p>
+
+<p class="auth-switch">
+  <a href="{{ url_for('index') }}">← Continue without an account</a>
+</p>
+
 {% endblock %}

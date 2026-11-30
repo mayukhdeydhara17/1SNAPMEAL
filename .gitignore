@@ -1,6 +1,17 @@
-.env
-.venv/
+# Python
 __pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# Flask instance and database
+instance/
+snapmeal.db
+*.db
+
+# Uploaded images
 static/uploads/*
 !static/uploads/.gitkeep
-instance/

@@ -1,36 +1,137 @@
-const form = document.getElementById('mealForm');
-const fileInput = document.getElementById('meal_image');
-const previewWrap = document.getElementById('previewWrap');
-const preview = document.getElementById('preview');
-fileInput.addEventListener('change', () => {
-  const file = fileInput.files[0];
-  if (!file) { previewWrap.classList.add('hidden'); return; }
-  preview.src = URL.createObjectURL(file);
-  previewWrap.classList.remove('hidden');
-});
-form.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById('submitBtn');
-  const status = document.getElementById('status');
-  btn.disabled = true; btn.textContent = 'Analysing…'; status.textContent = 'WORKING';
-  try {
-    const response = await fetch('/api/analyze', {method:'POST', body:new FormData(form)});
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Could not analyse this meal.');
-    document.getElementById('empty').classList.add('hidden');
-    document.getElementById('result').classList.remove('hidden');
-    document.getElementById('mealName').textContent = data.meal || 'Meal';
-    document.getElementById('tag').textContent = data.tag || 'ESTIMATE';
-    document.getElementById('calories').textContent = data.calories ?? '—';
-    document.getElementById('protein').textContent = (data.protein ?? '—') + 'g';
-    document.getElementById('carbs').textContent = (data.carbs ?? '—') + 'g';
-    document.getElementById('fat').textContent = (data.fat ?? '—') + 'g';
-    document.getElementById('reason').textContent = data.reason || 'Consider your overall dietary needs.';
-    document.getElementById('swap').textContent = data.swap || 'Choose a varied, balanced meal.';
-    document.getElementById('source').textContent = data.source || '';
-    document.getElementById('note').textContent = data.note || '';
-    document.getElementById('credits').textContent = '+10';
-    status.textContent = 'COMPLETE';
-  } catch(err) { alert(err.message); status.textContent = 'ERROR'; }
-  finally { btn.disabled = false; btn.textContent = '✨ Analyse my meal'; }
-});
+
+const $ = (id) => document.getElementById(id);
+
+const form = $('mealForm');
+const foodInput = $('meal_image');
+const urls = {};
+
+function roll(el, value, suffix = '') {
+  if (!el) return;
+  el.textContent = value == null ? '—' : `${value}${suffix}`;
+}
+
+function resetOverlay() {
+  $('foodBox')?.classList.remove('show');
+  $('foodLabel')?.classList.remove('show');
+
+  if ($('palette')) $('palette').textContent = '';
+  if ($('foodMeta')) $('foodMeta').textContent = '';
+}
+
+function showFrame(file) {
+  const frame = $('foodFrame');
+  const img = $('foodImg');
+
+  if (!frame || !img) return;
+
+  if (urls.food) {
+    URL.revokeObjectURL(urls.food);
+    delete urls.food;
+  }
+
+  if (file) {
+    urls.food = URL.createObjectURL(file);
+    img.src = urls.food;
+    frame.classList.remove('hidden');
+  } else {
+    frame.classList.add('hidden');
+  }
+
+  resetOverlay();
+
+  $('vision')?.classList.toggle('hidden', !file);
+
+  if ($('visionStatus')) {
+    $('visionStatus').textContent = 'READY';
+  }
+}
+
+if (foodInput) {
+  foodInput.addEventListener('change', () => {
+    showFrame(foodInput.files[0]);
+  });
+}
+
+function fillReport(data) {
+  $('mealName').textContent = data.meal || 'Meal';
+  $('tag').textContent = data.tag || 'ESTIMATE';
+
+  roll($('calories'), data.calories);
+  roll($('protein'), data.protein, 'g');
+  roll($('carbs'), data.carbs, 'g');
+  roll($('fat'), data.fat, 'g');
+
+  $('reason').textContent =
+    data.reason || 'Consider your overall dietary needs.';
+
+  $('swap').textContent =
+    data.swap || 'Choose a varied, balanced meal.';
+
+  $('source').textContent = data.source || '';
+  $('note').textContent = data.note || '';
+
+  const pic = $('mealPic');
+
+  if (pic) {
+    pic.classList.add('hidden');
+
+    if (data.image) {
+      pic.src = data.image;
+      pic.alt = data.meal || 'Meal';
+      pic.classList.remove('hidden');
+    }
+  }
+
+  if ($('fact')) {
+    $('fact').textContent = data.fact || '';
+  }
+
+  $('factBox')?.classList.toggle('hidden', !data.fact);
+
+  if ($('credits')) {
+    $('credits').textContent = '+10';
+  }
+
+  $('empty')?.classList.add('hidden');
+  $('result')?.classList.remove('hidden');
+}
+
+if (form) {
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const btn = $('submitBtn');
+    const status = $('status');
+
+    if (!btn || !status) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Analysing...';
+    status.textContent = 'WORKING';
+
+    try {
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        body: new FormData(form)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not analyse this meal.');
+      }
+
+      fillReport(data);
+      status.textContent = 'COMPLETE';
+
+    } catch (error) {
+      console.error(error);
+      alert(error.message);
+      status.textContent = 'ERROR';
+
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✨ Analyse my meal';
+    }
+  });
+}
