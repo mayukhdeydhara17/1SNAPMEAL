@@ -1,4 +1,9 @@
 Flask==3.1.1
 python-dotenv==1.1.0
 openai==1.93.0
+<<<<<<< HEAD
+=======
+opencv-python-headless>=4.8.0
+numpy
+>>>>>>> 3ba7bd2 (Add Gunicorn for deployment)
 gunicorn
