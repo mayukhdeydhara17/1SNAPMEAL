@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapMeal — Your food, understood</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top"><div class="brand">🥗 SnapMeal</div><span>Small steps. Better choices.</span></header>
+<main>
+  <section class="hero">
+    <div><p class="eyebrow">YOUR PERSONAL FOOD COMPANION</p><h1>Know what’s<br><em>on your plate.</em></h1>
+    <p class="sub">Upload a meal photo or choose a demo meal to see estimated nutrition and simple food ideas.</p></div>
+    <div class="hero-art">🥑</div>
+  </section>
+  <section class="layout">
+    <form id="mealForm" class="panel">
+      <h2>1. Your meal</h2>
+      <label class="upload" for="meal_image"><span class="upload-icon">＋</span><strong>Upload meal photo</strong><small>PNG, JPG or WEBP · max 8 MB</small><input id="meal_image" name="meal_image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      <div id="previewWrap" class="preview-wrap hidden"><img id="preview" alt="Meal preview"></div>
+      <label for="meal_text">Or choose / describe a meal</label>
+      <select id="meal_text" name="meal_text">
+        <option value="rice dal">Rice + Dal (demo)</option><option value="roti paneer">Roti + Paneer (demo)</option><option value="salad">Vegetable Salad (demo)</option><option value="chips">Packaged Chips (demo)</option>
+      </select>
+      <label for="condition">Health context</label>
+      <select id="condition" name="condition">
+        <option>None</option><option>Diabetes</option><option>High blood pressure</option><option>High cholesterol</option><option>Other clinician-guided needs</option>
+      </select>
+      <button id="submitBtn" type="submit">✨ Analyse my meal</button>
+      <p class="tiny">Demo only. Estimates can be inaccurate and are not medical advice.</p>
+    </form>
+    <section class="panel result-panel">
+      <div class="result-head"><div><p class="eyebrow">YOUR SNAPMEAL REPORT</p><h2>2. Meal insights</h2></div><span class="status" id="status">READY</span></div>
+      <div id="empty" class="empty"><div>🍽️</div><h3>Your meal report appears here</h3><p>Choose a sample meal or upload a photo to begin.</p></div>
+      <div id="result" class="hidden">
+        <div class="meal-title"><h3 id="mealName">—</h3><span id="tag" class="tag">—</span></div>
+        <div class="calories"><strong id="calories">—</strong><span>estimated kcal</span></div>
+        <div class="macros">
+          <div><b id="protein">—</b><span>Protein</span></div><div><b id="carbs">—</b><span>Carbs</span></div><div><b id="fat">—</b><span>Fat</span></div>
+        </div>
+        <div class="insight"><b>Health context</b><p id="reason"></p></div>
+        <div class="insight swap"><b>💡 Smart swap</b><p id="swap"></p></div>
+        <div class="credits"><span>⭐ Health Credits</span><strong id="credits">+10</strong></div>
+        <p class="tiny" id="source"></p><p class="tiny" id="note"></p>
+      </div>
+    </section>
+  </section>
+  <footer>SNAPMEAL · Hackathon MVP <span>Nutrition estimates are illustrative, not clinically verified.</span></footer>
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
