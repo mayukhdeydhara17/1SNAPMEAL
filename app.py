@@ -1,7 +1,7 @@
-import os, json, base64, re, uuid, urllib.request
-import cv2
-import numpy as np
-from flask import Flask, render_template, request, jsonify
+import os, json, base64, re, time, sqlite3, secrets, hmac
+from datetime import timedelta
+from flask import Flask, render_template, request, jsonify, redirect, url_for, session, g, abort
+from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -78,217 +78,214 @@ def ai_analyze(image_path, condition):
     data["source"] = "AI visual estimate — verify before relying on it"
     return data
 
-# ---------------------------------------------------------------------------
-# OpenCV vision helpers
-# ---------------------------------------------------------------------------
-# Demo-only sample barcode (matches static/samples/demo_barcode_ean13.png).
-DEMO_PRODUCTS = {
-    "1234567890128": {"name": "Demo Masala Chips", "brand": "SnapMeal Sample",
-                      "kcal": 536, "protein": 6.5, "carbs": 52.0, "fat": 33.0,
-                      "sugars": 3.2, "salt": 1.8},
-}
-
-
-def save_upload(file_storage):
-    name = secure_filename(file_storage.filename)
-    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
-    if ext not in ALLOWED:
-        raise ValueError("Upload a PNG, JPG, JPEG or WEBP image.")
-    path = os.path.join(UPLOAD_FOLDER, f"{uuid.uuid4().hex[:10]}_{name}")
-    file_storage.save(path)
-    return path
-
-
-def dominant_colors(img_bgr, k=4):
-    """Top-k colours by share, via k-means on a tiny copy of the image."""
-    px = cv2.resize(img_bgr, (48, 48), interpolation=cv2.INTER_AREA).reshape(-1, 3).astype(np.float32)
-    k = min(k, len(px))
-    cv2.setRNGSeed(42)
-    crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0)
-    _, labels, centers = cv2.kmeans(px, k, None, crit, 3, cv2.KMEANS_PP_CENTERS)
-    counts = np.bincount(labels.flatten(), minlength=k)
-    out = []
-    for i in np.argsort(-counts):
-        b, g, r = centers[i].astype(int)
-        out.append({"hex": f"#{r:02x}{g:02x}{b:02x}", "share": round(float(counts[i]) / counts.sum() * 100)})
-    return out
-
-
-def analyze_food_image(path):
-    """Classic image processing on the meal photo.
-
-    This finds a *likely food region* (colourful area), the dominant colours and a
-    photo-quality hint. It does NOT recognise what the food is.
-    """
-    img = cv2.imread(path)
-    if img is None:
-        return None
-    h, w = img.shape[:2]
-    scale = 480 / max(h, w)
-    small = cv2.resize(img, (int(w * scale), int(h * scale))) if scale < 1 else img.copy()
-    sh, sw = small.shape[:2]
-
-    hsv = cv2.cvtColor(cv2.GaussianBlur(small, (7, 7), 0), cv2.COLOR_BGR2HSV)
-    mask = cv2.inRange(hsv, (0, 50, 40), (180, 255, 255))      # saturated, not-too-dark pixels
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))
-    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
-    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
-    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-
-    bbox, method = None, "center-guess"
-    if contours:
-        biggest = max(contours, key=cv2.contourArea)
-        if cv2.contourArea(biggest) > 0.04 * sw * sh:
-            x, y, bw, bh = cv2.boundingRect(biggest)
-            bbox, method = {"x": x / sw, "y": y / sh, "w": bw / sw, "h": bh / sh}, "color-segmentation"
-    if bbox is None:
-        bbox = {"x": 0.15, "y": 0.15, "w": 0.70, "h": 0.70}
-
-    x0, y0 = int(bbox["x"] * sw), int(bbox["y"] * sh)
-    x1, y1 = int((bbox["x"] + bbox["w"]) * sw), int((bbox["y"] + bbox["h"]) * sh)
-    crop = small[y0:y1, x0:x1] if x1 > x0 and y1 > y0 else small
-
-    gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
-    brightness, sharpness = float(gray.mean()), float(cv2.Laplacian(gray, cv2.CV_64F).var())
-    quality = "dark" if brightness < 60 else "blurry" if sharpness < 40 else "good"
-
-    return {"width": w, "height": h, "bbox": bbox, "method": method,
-            "palette": dominant_colors(crop), "quality": quality}
-
-
-def _decode_barcodes(det, img):
-    res = det.detectAndDecodeWithType(img)
-    if len(res) == 4:
-        ok, infos, types, pts = res
-    else:                                   # older OpenCV builds
-        ok, infos, pts = res
-        types = [""] * len(infos or [])
-    return ok, infos or [], types or [], pts
-
-
-def detect_barcode(path):
-    """Find and decode a 1D barcode (EAN/UPC etc.) with OpenCV's BarcodeDetector."""
-    img = cv2.imread(path)
-    if img is None:
-        return None
-    det = cv2.barcode.BarcodeDetector()
-    h, w = img.shape[:2]
-    # (image, undo-function mapping normalised points back to the original orientation)
-    variants = [(img, lambda p: p)]
-    if max(h, w) < 1000:
-        variants.append((cv2.resize(img, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), lambda p: p))
-    variants.append((cv2.rotate(img, cv2.ROTATE_90_CLOCKWISE), lambda p: (p[1], 1 - p[0])))
-    # tightly cropped barcode photos: the detector needs some surrounding margin
-    pad = max(h, w)
-    padded = cv2.copyMakeBorder(img, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(200, 200, 200))
-    ph, pw = padded.shape[:2]
-    variants.append((padded, lambda p, pw=pw, ph=ph, pad=pad, w=w, h=h:
-                     ((p[0] * pw - pad) / w, (p[1] * ph - pad) / h)))
-
-    detected_only = None
-    for im, undo in variants:
-        ok, infos, types, pts = _decode_barcodes(det, im)
-        if pts is None or len(pts) == 0:
-            continue
-        ih, iw = im.shape[:2]
-        for i, quad in enumerate(pts):
-            poly = [list(undo((float(x) / iw, float(y) / ih))) for x, y in quad]
-            code = infos[i] if i < len(infos) else ""
-            if code:
-                return {"code": code, "type": (types[i] if i < len(types) else "") or "barcode",
-                        "polygon": poly, "decoded": True}
-            detected_only = detected_only or {"code": None, "type": None, "polygon": poly, "decoded": False}
-    return detected_only
-
-
-def product_tag(p):
-    """Rough per-100 g flags (approximate front-of-pack 'high' thresholds)."""
-    highs = []
-    if (p.get("fat") or 0) > 17.5: highs.append("fat")
-    if (p.get("sugars") or 0) > 22.5: highs.append("sugars")
-    if (p.get("salt") or 0) > 1.5: highs.append("salt")
-    if highs:
-        return "CHECK PORTION", "Per 100 g this is high in " + ", ".join(highs) + ". Keep the portion in mind."
-    return "BALANCED START", "No nutrient is in the 'high' range per 100 g (approximate check). Portion size still matters."
-
-
-def lookup_product(code):
-    """Demo table first, then Open Food Facts (needs internet). Returns (product|None, status)."""
-    if code in DEMO_PRODUCTS:
-        return {**DEMO_PRODUCTS[code], "source": "Demo sample product"}, "demo"
-    url = (f"https://world.openfoodfacts.org/api/v2/product/{code}.json"
-           "?fields=product_name,brands,nutriments")
-    req = urllib.request.Request(url, headers={"User-Agent": "SnapMealHackathon/0.1 (student project)"})
-    try:
-        with urllib.request.urlopen(req, timeout=6) as r:
-            data = json.load(r)
-    except Exception:
-        return None, "unavailable"
-    if data.get("status") != 1:
-        return None, "not_found"
-    p, n = data.get("product", {}), data.get("product", {}).get("nutriments", {})
-
-    def g(key):
-        v = n.get(key)
-        return round(float(v), 1) if isinstance(v, (int, float)) else None
-
-    return {"name": p.get("product_name") or "Unnamed product", "brand": (p.get("brands") or "").split(",")[0],
-            "kcal": g("energy-kcal_100g"), "protein": g("proteins_100g"), "carbs": g("carbohydrates_100g"),
-            "fat": g("fat_100g"), "sugars": g("sugars_100g"), "salt": g("salt_100g"),
-            "source": "Open Food Facts (community data — verify on the pack)"}, "openfoodfacts"
-
-
 @app.route("/")
 def index():
     return render_template("index.html")
-
 
 @app.route("/api/analyze", methods=["POST"])
 def analyze():
     condition = request.form.get("condition", "None")
     meal_text = request.form.get("meal_text", "")
-    barcode_text = re.sub(r"\D", "", request.form.get("barcode_text", ""))
-    food_file, code_file = request.files.get("meal_image"), request.files.get("barcode_image")
-    try:
-        food_path = save_upload(food_file) if food_file and food_file.filename else None
-        code_path = save_upload(code_file) if code_file and code_file.filename else None
-    except ValueError as e:
-        return jsonify({"error": str(e)}), 400
-
-    out = {"report": None, "vision": None, "barcode": None}
-
-    # --- meal report (same behaviour as before) ---
-    if food_path:
+    image = request.files.get("meal_image")
+    if image and image.filename:
+        filename = secure_filename(image.filename)
+        ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+        if ext not in ALLOWED:
+            return jsonify({"error":"Upload a PNG, JPG, JPEG or WEBP image."}), 400
+        saved = os.path.join(UPLOAD_FOLDER, filename)
+        image.save(saved)
         try:
-            report = ai_analyze(food_path, condition)
-            if report is None:
-                report = rule_analysis(meal_text, condition)
-                report["note"] = "AI key not configured; showing demo result. Select a sample meal or add a text description."
+            result = ai_analyze(saved, condition)
+            if result is None:
+                result = rule_analysis(meal_text, condition)
+                result["note"] = "AI key not configured; showing demo result. Select a sample meal or add a text description."
+            return jsonify(result)
         except Exception as e:
-            report = rule_analysis(meal_text, condition)
-            report["note"] = "AI analysis unavailable; showing demo result. " + str(e)[:140]
-        out["report"] = report
-        try:
-            out["vision"] = analyze_food_image(food_path)
-        except Exception:
-            out["vision"] = None
-    elif meal_text or not (code_path or barcode_text):
-        out["report"] = rule_analysis(meal_text or "rice dal", condition)
+            result = rule_analysis(meal_text, condition)
+            result["note"] = "AI analysis unavailable; showing demo result. " + str(e)[:140]
+            return jsonify(result)
+    return jsonify(rule_analysis(meal_text or "rice dal", condition))
 
-    # --- barcode ---
-    barcode = None
-    if code_path:
-        barcode = detect_barcode(code_path) or {"code": None, "type": None, "polygon": None, "decoded": False}
-    elif re.fullmatch(r"\d{8,14}", barcode_text):
-        barcode = {"code": barcode_text, "type": "typed", "polygon": None, "decoded": True}
-    if barcode and barcode.get("code"):
-        product, status = lookup_product(barcode["code"])
-        barcode["lookup"] = status
-        if product:
-            product["tag"], product["reason"] = product_tag(product)
-        barcode["product"] = product
-    out["barcode"] = barcode
-    return jsonify(out)
+# ---------------------------------------------------------------------------
+# Accounts: sign up / log in / log out
+# SQLite database + hashed passwords + signed session cookie.
+# The analyser stays open to guests; accounts are optional.
+# ---------------------------------------------------------------------------
+os.makedirs(app.instance_path, exist_ok=True)
+DB_PATH = os.path.join(app.instance_path, "snapmeal.db")
+
+
+def _load_secret_key():
+    """Use SECRET_KEY from .env, else create one once and reuse it across restarts."""
+    key = os.getenv("SECRET_KEY")
+    if key:
+        return key
+    path = os.path.join(app.instance_path, "secret_key")
+    if os.path.exists(path):
+        with open(path) as f:
+            return f.read().strip()
+    key = secrets.token_hex(32)
+    with open(path, "w") as f:
+        f.write(key)
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+    return key
+
+
+app.secret_key = _load_secret_key()
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    PERMANENT_SESSION_LIFETIME=timedelta(days=14),
+)
+
+
+def init_db():
+    db = sqlite3.connect(DB_PATH)
+    try:
+        db.execute("""CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        db.commit()
+    finally:
+        db.close()
+
+
+init_db()
+
+
+def get_db():
+    if "db" not in g:
+        g.db = sqlite3.connect(DB_PATH)
+        g.db.row_factory = sqlite3.Row
+    return g.db
+
+
+@app.teardown_appcontext
+def close_db(_exc):
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+
+@app.before_request
+def load_user():
+    g.user = None
+    if request.endpoint == "static":
+        return
+    uid = session.get("user_id")
+    if uid:
+        g.user = get_db().execute("SELECT id, name, email FROM users WHERE id = ?", (uid,)).fetchone()
+        if g.user is None:
+            session.pop("user_id", None)
+
+
+def csrf_token():
+    if "_csrf" not in session:
+        session["_csrf"] = secrets.token_hex(16)
+    return session["_csrf"]
+
+
+def csrf_ok():
+    return hmac.compare_digest(request.form.get("csrf_token", ""), session.get("_csrf", ""))
+
+
+@app.context_processor
+def inject_auth():
+    return {"current_user": g.get("user"), "csrf_token": csrf_token}
+
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+DUMMY_HASH = generate_password_hash("not-a-real-password")
+FAILED_LOGINS = {}  # (ip, email) -> timestamps; simple in-memory brute-force guard
+MAX_FAILS, WINDOW = 5, 300  # 5 failed attempts per 5 minutes
+
+
+def _recent_fails(key):
+    now = time.time()
+    FAILED_LOGINS[key] = [t for t in FAILED_LOGINS.get(key, []) if now - t < WINDOW]
+    return FAILED_LOGINS[key]
+
+
+def _log_in(user_id):
+    session.clear()
+    session["user_id"] = user_id
+    session.permanent = True
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if g.user:
+        return redirect(url_for("index"))
+    errors, form = {}, {"name": "", "email": ""}
+    if request.method == "POST":
+        if not csrf_ok():
+            abort(400)
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm", "")
+        form = {"name": name, "email": email}
+        if not 1 <= len(name) <= 60:
+            errors["name"] = "Enter your name (up to 60 characters)."
+        if len(email) > 254 or not EMAIL_RE.match(email):
+            errors["email"] = "Enter a valid email address."
+        if len(password) < 8:
+            errors["password"] = "Use at least 8 characters."
+        elif len(password) > 128:
+            errors["password"] = "Use 128 characters or fewer."
+        elif password != confirm:
+            errors["confirm"] = "Passwords do not match."
+        if not errors:
+            db = get_db()
+            try:
+                cur = db.execute(
+                    "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+                    (name, email, generate_password_hash(password)))
+                db.commit()
+            except sqlite3.IntegrityError:
+                errors["email"] = "An account with this email already exists. Try logging in."
+            else:
+                _log_in(cur.lastrowid)
+                return redirect(url_for("index"))
+    return render_template("register.html", errors=errors, form=form), (400 if errors else 200)
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if g.user:
+        return redirect(url_for("index"))
+    error, email = None, ""
+    if request.method == "POST":
+        if not csrf_ok():
+            abort(400)
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        key = (request.remote_addr, email)
+        if len(_recent_fails(key)) >= MAX_FAILS:
+            return render_template("login.html", error="Too many failed attempts. Please wait a few minutes and try again.", email=email), 429
+        row = get_db().execute("SELECT id, password_hash FROM users WHERE email = ?", (email,)).fetchone()
+        valid = check_password_hash(row["password_hash"] if row else DUMMY_HASH, password)
+        if row and valid:
+            FAILED_LOGINS.pop(key, None)
+            _log_in(row["id"])
+            return redirect(url_for("index"))
+        FAILED_LOGINS[key].append(time.time())
+        error = "Incorrect email or password."
+    return render_template("login.html", error=error, email=email), (401 if error else 200)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    if not csrf_ok():
+        abort(400)
+    session.clear()
+    return redirect(url_for("index"))
 
 
 if __name__ == "__main__":

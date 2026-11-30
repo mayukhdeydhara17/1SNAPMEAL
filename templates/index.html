@@ -4,63 +4,25 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SnapMeal — Your food, understood</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
 </head>
 <body>
-<div class="pebbles" aria-hidden="true">
-  <i style="--s:150px;--t:46s;--d:-10s;--r:540deg;top:62%"></i>
-  <i style="--s:90px;--t:34s;--d:-22s;--r:900deg;top:18%"></i>
-  <i style="--s:210px;--t:70s;--d:-40s;--r:360deg;top:80%"></i>
-  <i style="--s:60px;--t:26s;--d:-4s;--r:1080deg;top:42%"></i>
-  <i style="--s:120px;--t:52s;--d:-30s;--r:600deg;top:8%"></i>
-  <i style="--s:75px;--t:38s;--d:-16s;--r:900deg;top:90%"></i>
-</div>
+{% include '_authbar.html' %}
 <header class="top"><div class="brand">🥗 SnapMeal</div><span>Small steps. Better choices.</span></header>
-<div class="ticker" aria-hidden="true"><div class="ticker-track"><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span><span>SNAP · SCAN · KNOW · EAT WELL · </span></div></div>
 <main>
   <section class="hero">
     <div><p class="eyebrow">YOUR PERSONAL FOOD COMPANION</p><h1>Know what’s<br><em>on your plate.</em></h1>
-    <p class="sub">Upload a meal photo and a barcode photo to see estimated nutrition and simple food ideas.</p></div>
+    <p class="sub">Upload a meal photo or choose a demo meal to see estimated nutrition and simple food ideas.</p></div>
     <div class="hero-art">🥑</div>
   </section>
-
-  <!-- Vision view: shows the food photo + barcode photo with scan animation and OpenCV overlays -->
-  <section id="vision" class="panel vision hidden">
-    <div class="result-head"><div><p class="eyebrow">VISION VIEW</p><h2>Food &amp; barcode scan</h2></div><span class="status" id="visionStatus">READY</span></div>
-    <div class="scan-grid">
-      <figure id="foodFrame" class="frame hidden">
-        <div class="stage">
-          <img id="foodImg" alt="Meal photo">
-          <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"><rect id="foodBox" class="box" x="0" y="0" width="0" height="0"/></svg>
-          <span id="foodLabel" class="tagbox"></span>
-          <div class="scanline"></div>
-        </div>
-        <figcaption><span>🍽️ Meal photo</span><span id="foodMeta"></span></figcaption>
-        <div id="palette" class="palette"></div>
-      </figure>
-      <figure id="codeFrame" class="frame hidden">
-        <div class="stage">
-          <img id="codeImg" alt="Barcode photo">
-          <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="codePoly" class="box" points=""/></svg>
-          <span id="codeLabel" class="tagbox"></span>
-          <div class="scanline"></div>
-        </div>
-        <figcaption><span>▮▯▮ Barcode photo</span><span id="codeMeta"></span></figcaption>
-        <div id="codeRoll" class="code-roll"></div>
-      </figure>
-    </div>
-  </section>
-
   <section class="layout">
     <form id="mealForm" class="panel">
       <h2>1. Your meal</h2>
       <label class="upload" for="meal_image"><span class="upload-icon">＋</span><strong>Upload meal photo</strong><small>PNG, JPG or WEBP · max 8 MB</small><input id="meal_image" name="meal_image" type="file" accept="image/png,image/jpeg,image/webp"></label>
-      <label class="upload upload-sm" for="barcode_image"><span class="upload-icon">▮▯▮</span><strong>Packaged food? Add barcode photo</strong><small>Sharp, well lit, bars roughly horizontal</small><input id="barcode_image" name="barcode_image" type="file" accept="image/png,image/jpeg,image/webp"></label>
-      <label for="barcode_text">…or type the barcode number</label>
-      <input id="barcode_text" name="barcode_text" type="text" inputmode="numeric" maxlength="14" placeholder="e.g. 1234567890128 (demo)" autocomplete="off">
+      <div id="previewWrap" class="preview-wrap hidden"><img id="preview" alt="Meal preview"></div>
       <label for="meal_text">Or choose / describe a meal</label>
       <select id="meal_text" name="meal_text">
-        <option value="">No meal (barcode only)</option>
-        <option value="rice dal" selected>Rice + Dal (demo)</option><option value="roti paneer">Roti + Paneer (demo)</option><option value="salad">Vegetable Salad (demo)</option><option value="chips">Packaged Chips (demo)</option>
+        <option value="rice dal">Rice + Dal (demo)</option><option value="roti paneer">Roti + Paneer (demo)</option><option value="salad">Vegetable Salad (demo)</option><option value="chips">Packaged Chips (demo)</option>
       </select>
       <label for="condition">Health context</label>
       <select id="condition" name="condition">
@@ -72,7 +34,6 @@
     <section class="panel result-panel">
       <div class="result-head"><div><p class="eyebrow">YOUR SNAPMEAL REPORT</p><h2>2. Meal insights</h2></div><span class="status" id="status">READY</span></div>
       <div id="empty" class="empty"><div>🍽️</div><h3>Your meal report appears here</h3><p>Choose a sample meal or upload a photo to begin.</p></div>
-
       <div id="result" class="hidden">
         <div class="meal-title"><h3 id="mealName">—</h3><span id="tag" class="tag">—</span></div>
         <div class="calories"><strong id="calories">—</strong><span>estimated kcal</span></div>
@@ -83,20 +44,6 @@
         <div class="insight swap"><b>💡 Smart swap</b><p id="swap"></p></div>
         <div class="credits"><span>⭐ Health Credits</span><strong id="credits">+10</strong></div>
         <p class="tiny" id="source"></p><p class="tiny" id="note"></p>
-      </div>
-
-      <div id="barcodeResult" class="hidden barcode-result">
-        <div class="meal-title"><div><p class="eyebrow">BARCODE PRODUCT</p><h3 id="bcName">—</h3></div><span id="bcTag" class="tag">—</span></div>
-        <p id="bcMsg" class="tiny"></p>
-        <div id="bcStats" class="hidden">
-          <div class="calories"><strong id="bcKcal">—</strong><span>kcal per 100 g</span></div>
-          <div class="macros">
-            <div><b id="bcProtein">—</b><span>Protein</span></div><div><b id="bcCarbs">—</b><span>Carbs</span></div><div><b id="bcFat">—</b><span>Fat</span></div>
-            <div><b id="bcSugars">—</b><span>Sugars</span></div><div><b id="bcSalt">—</b><span>Salt</span></div>
-          </div>
-          <div class="insight swap"><b>Per 100 g check</b><p id="bcReason"></p></div>
-          <p class="tiny" id="bcSource"></p>
-        </div>
       </div>
     </section>
   </section>

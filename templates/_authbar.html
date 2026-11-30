@@ -1,0 +1,8 @@
+<div class="authbar"><div class="authbar-in">
+{% if current_user %}
+  <span>Hi, {{ current_user.name }}</span>
+  <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Log out</button></form>
+{% else %}
+  <a href="{{ url_for('login') }}">Log in</a><a class="pill" href="{{ url_for('register') }}">Sign up</a>
+{% endif %}
+</div></div>

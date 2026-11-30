@@ -1,0 +1,25 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<p class="eyebrow">JOIN SNAPMEAL</p>
+<h2>Create your account</h2>
+<form method="post" action="{{ url_for('register') }}" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="name">Name</label>
+  <input id="name" name="name" type="text" value="{{ form.name }}" maxlength="60" autocomplete="name" required autofocus>
+  {% if errors.name %}<p class="field-error">{{ errors.name }}</p>{% endif %}
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" value="{{ form.email }}" autocomplete="email" required>
+  {% if errors.email %}<p class="field-error">{{ errors.email }}</p>{% endif %}
+  <label for="password">Password</label>
+  <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+  {% if errors.password %}<p class="field-error">{{ errors.password }}</p>{% endif %}
+  <label for="confirm">Confirm password</label>
+  <input id="confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" required>
+  {% if errors.confirm %}<p class="field-error">{{ errors.confirm }}</p>{% endif %}
+  <button type="submit">Create account</button>
+  <p class="tiny">At least 8 characters.</p>
+</form>
+<p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+<p class="auth-switch"><a href="{{ url_for('index') }}">← Continue without an account</a></p>
+{% endblock %}

@@ -1,0 +1,21 @@
+/* Login / signup additions. style.css is untouched; this file only adds new rules. */
+
+/* Thin strip above the existing header on the home page */
+.authbar{background:var(--paper);border-bottom:1px solid var(--line)}
+.authbar-in{height:40px;padding:0 7%;display:flex;align-items:center;justify-content:flex-end;gap:14px;font-size:13px}
+.authbar a{color:var(--green);font-weight:600;text-decoration:none}
+.authbar a.pill{background:var(--green);color:#fff;padding:6px 14px;border-radius:30px}
+.authbar span{color:var(--muted)}
+.authbar form{margin:0}
+.authbar button{width:auto;margin:0;padding:6px 14px;border:1px solid var(--line);border-radius:30px;background:#fff;color:var(--green);font:600 13px 'DM Sans',sans-serif;cursor:pointer}
+
+/* Login / signup pages */
+a.brand{text-decoration:none}
+main.auth-main{max-width:460px}
+.auth-panel input:not([type=hidden]){width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.auth-panel input:focus{outline:2px solid #a8c5b3;border-color:var(--green)}
+.auth-panel h2{margin-bottom:8px}
+.field-error{color:#b3261e;font-size:12px;margin:6px 0 0}
+.form-error{background:#fdecea;color:#8a1f17;border-radius:10px;padding:12px;font-size:13px;margin:14px 0 0}
+.auth-switch{text-align:center;font-size:13px;color:var(--muted);margin:18px 0 0}
+.auth-switch a{color:var(--green);font-weight:700}
