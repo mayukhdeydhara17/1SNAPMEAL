@@ -39,12 +39,22 @@ app.config.update(
 
 app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 
-UPLOAD_FOLDER = os.path.join(app.static_folder, "uploads")
+IS_VERCEL = os.getenv("VERCEL") == "1"
+
+if IS_VERCEL:
+    STORAGE_DIR = "/tmp/snapmeal"
+    UPLOAD_FOLDER = "/tmp/snapmeal_uploads"
+else:
+    STORAGE_DIR = app.instance_path
+    UPLOAD_FOLDER = os.path.join(app.static_folder, "uploads")
+
+os.makedirs(STORAGE_DIR, exist_ok=True)
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-os.makedirs(app.instance_path, exist_ok=True)
-
-DB_PATH = os.path.join(app.instance_path, "snapmeal.db")
+DB_PATH = os.getenv(
+    "DATABASE_PATH",
+    os.path.join(STORAGE_DIR, "snapmeal.db")
+)
 
 ALLOWED = {"png", "jpg", "jpeg", "webp"}
 
@@ -68,7 +78,6 @@ DEMO_MEALS = {
         "swap": "Try a little more vegetables and keep the portion balanced.",
         "fact": "Rice and dal together provide a range of amino acids."
     },
-
     "roti paneer": {
         "name": "Roti + Paneer",
         "calories": 510,
@@ -79,7 +88,6 @@ DEMO_MEALS = {
         "swap": "Add a serving of vegetables and choose a less-oily preparation.",
         "fact": "Paneer is a fresh cheese made by curdling milk."
     },
-
     "salad": {
         "name": "Vegetable Salad",
         "calories": 180,
@@ -90,7 +98,6 @@ DEMO_MEALS = {
         "swap": "Add a protein source such as beans, paneer or egg if suitable.",
         "fact": "Some dietary fats help your body absorb fat-soluble vitamins."
     },
-
     "chips": {
         "name": "Packaged Chips",
         "calories": 280,
@@ -101,7 +108,6 @@ DEMO_MEALS = {
         "swap": "Try roasted chana, fruit or unsalted makhana instead.",
         "fact": "Packaged snacks can contain considerable sodium."
     },
-
     "idli sambar": {
         "name": "Idli + Sambar",
         "calories": 300,
@@ -112,7 +118,6 @@ DEMO_MEALS = {
         "swap": "Add vegetables to the sambar.",
         "fact": "Idli batter is fermented before the cakes are steamed."
     },
-
     "masala dosa": {
         "name": "Masala Dosa",
         "calories": 380,
@@ -123,7 +128,6 @@ DEMO_MEALS = {
         "swap": "Add extra sambar for more vegetables and fibre.",
         "fact": "Dosa batter is made using fermented rice and urad dal."
     },
-
     "poha": {
         "name": "Vegetable Poha",
         "calories": 270,
@@ -134,7 +138,6 @@ DEMO_MEALS = {
         "swap": "Add peanuts or sprouts and more vegetables.",
         "fact": "Poha is made from flattened rice."
     },
-
     "chicken curry": {
         "name": "Chicken Curry + Rice",
         "calories": 560,
@@ -145,7 +148,6 @@ DEMO_MEALS = {
         "swap": "Add a side of vegetables or salad.",
         "fact": "Yoghurt marinades are traditionally used to tenderise chicken."
     },
-
     "fruit bowl": {
         "name": "Fresh Fruit Bowl",
         "calories": 150,
@@ -156,7 +158,6 @@ DEMO_MEALS = {
         "swap": "Add nuts or plain yoghurt if suitable.",
         "fact": "Whole fruit contains fibre that fruit juice may lack."
     },
-
     "oatmeal": {
         "name": "Oatmeal with Berries",
         "calories": 260,
@@ -203,13 +204,10 @@ def rule_analysis(meal, condition):
     context_messages = {
         "High blood pressure":
             "Consider sodium levels in packaged and salty foods.",
-
         "Diabetes":
             "Consider carbohydrate portions and include fibre-rich foods.",
-
         "High cholesterol":
             "Consider fibre-rich foods and overall dietary variety.",
-
         "None":
             "Aim for variety and a balanced plate."
     }
@@ -441,7 +439,6 @@ def index():
 
 # --------------------------------------------------
 # SIGN UP / REGISTER
-# Both URLs are supported.
 # --------------------------------------------------
 
 @app.route("/signup", methods=["GET", "POST"])
