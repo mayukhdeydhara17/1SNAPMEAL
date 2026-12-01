@@ -67,6 +67,8 @@
         Upload a meal photo or choose a demo meal to see estimated
         nutrition and simple food ideas.
       </p>
+
+      <a class="hero-link" href="#daily">🩺 New: daily health check-in ↓</a>
     </div>
 
     <div class="hero-art">🥑</div>
@@ -243,6 +245,77 @@
 
   </section>
 
+  <!-- DAILY HEALTH SCAN -->
+  <section class="panel daily" id="daily">
+
+    <div class="result-head">
+      <div>
+        <p class="eyebrow">YOUR DAILY CHECK-IN</p>
+        <h2>3. Daily health scan</h2>
+      </div>
+
+      <div class="daily-badges">
+        <span class="streak hidden" id="streakChip">🔥 <b id="dStreak">0</b></span>
+        <span class="status" id="dStatus">READY</span>
+      </div>
+    </div>
+
+    <p class="daily-sub">
+      Ten quick things worth checking every day (blood sugar is optional).
+      Fill in what you can, skip what you can't, then let Chef Guava
+      scan your day.
+    </p>
+
+    <div class="vitals-wrap" id="vitalsWrap">
+      <div class="vitals-grid" id="vitals"></div>
+      <div class="dscan" aria-hidden="true"></div>
+    </div>
+
+    <div class="daily-actions">
+      <button id="scanBtn" type="button">🩺 Run my daily scan</button>
+      <button id="clearBtn" type="button" class="ghost">Clear</button>
+    </div>
+
+    <div id="dailyResult" class="hidden">
+
+      <div class="daily-score">
+        <div class="calories">
+          <strong id="dScore">—</strong>
+          <span>vitals in range today</span>
+        </div>
+
+        <div class="week">
+          <p class="eyebrow">LAST 7 DAYS</p>
+          <div class="day-dots" id="dayDots"></div>
+        </div>
+      </div>
+
+      <div class="coach" id="dCoach">
+        <div class="coach-top">
+          <div class="coach-avatar">🧑‍🍳</div>
+          <div>
+            <p class="eyebrow">CHEF GUAVA · DAILY SCAN</p>
+            <span class="coach-mood" id="dMood">—</span>
+          </div>
+        </div>
+
+        <div class="bubble" id="dBubble" aria-live="polite"></div>
+
+        <p class="coach-sub" id="dSub">WHAT TO DO</p>
+        <ol class="fixes" id="dFixes"></ol>
+      </div>
+
+    </div>
+
+    <p class="tiny">
+      Not medical advice. Ranges are general adult guidelines, so follow
+      your doctor's targets if they differ. Readings stay in this browser
+      only. If you have chest pain, trouble breathing or feel very unwell,
+      call emergency services (112 in India).
+    </p>
+
+  </section>
+
   <footer>
     SNAPMEAL · Hackathon MVP
     <span>Nutrition estimates are illustrative, not clinically verified.</span>
@@ -251,6 +324,7 @@
 </main>
 
 <script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='daily.js') }}"></script>
 
 </body>
 </html>

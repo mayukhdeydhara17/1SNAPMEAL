@@ -251,3 +251,83 @@ footer span{text-align:right}
 @media(prefers-reduced-motion:reduce){
   .coach,.coach-avatar,.fixes li,.bubble.typing::after{animation:none!important}
 }
+
+/* ---------- Daily health scan ---------- */
+.hero-link{display:inline-block;margin-top:6px;font:700 13px Manrope;color:var(--ink);text-decoration:none;
+  background:linear-gradient(var(--guava),var(--guava)) 0 100%/100% 2px no-repeat;padding-bottom:3px;transition:transform .5s var(--ease-roll)}
+.hero-link:hover{transform:translateX(6px)}
+.daily{margin-top:22px}
+.daily-badges{display:flex;align-items:center;gap:10px}
+.streak{font:800 12px Manrope;background:var(--guava);color:var(--ink);padding:7px 11px;border-radius:30px;display:inline-flex;align-items:center;gap:5px;
+  animation:cardRoll .8s var(--ease-roll) both}
+.streak b{font-weight:800}
+.daily-sub{margin:10px 0 20px;max-width:620px;color:var(--ink-soft);line-height:1.6;font-size:14px}
+
+.vitals-wrap{position:relative;overflow:hidden;border-radius:18px}
+.vitals-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+.vital{position:relative;background:rgba(255,255,255,.35);border:1px solid var(--heather-deep);border-radius:16px;padding:14px;
+  animation:cardRoll .8s var(--ease-roll) both;animation-delay:calc(var(--i) * 70ms + 200ms);
+  transition:transform .5s var(--ease-roll),border-color .3s,background .3s}
+.vital:hover{transform:translateY(-3px);background:rgba(255,255,255,.55)}
+.vital-top{display:flex;align-items:center;gap:8px;font-size:13px}
+.vital-icon{display:inline-block;font-size:20px;transition:transform .8s var(--ease-roll)}
+.vital:hover .vital-icon{transform:rotate(360deg)}
+.vital-range{margin:4px 0 10px;font-size:11px;color:var(--ink-soft)}
+.vital-input{display:flex;align-items:center;gap:8px}
+.vital-input small{font-size:11px;color:var(--ink-soft);white-space:nowrap}
+.vital input[type=number]{width:100%;min-width:0;padding:10px;border:1px solid var(--heather-deep);border-radius:10px;background:#f3f0ef;color:var(--ink);font:inherit;font-weight:700;
+  transition:transform .4s var(--ease-roll),box-shadow .3s}
+.vital input[type=number]:focus{outline:2px solid var(--ink);outline-offset:1px;transform:translateY(-2px);box-shadow:0 8px 18px rgba(27,40,56,.12)}
+.bp-row{display:flex;align-items:center;gap:6px;width:100%}
+.bp-row span{font-weight:800;color:var(--ink-soft)}
+.vital-how{margin-top:10px;font-size:11px;color:var(--ink-soft)}
+.vital-how summary{cursor:pointer;font-weight:700;color:var(--ink);list-style:none}
+.vital-how summary::-webkit-details-marker{display:none}
+.vital-how summary::after{content:" +";font-weight:800}
+.vital-how[open] summary::after{content:" –"}
+.vital-how p{margin:6px 0 0;line-height:1.5}
+.vstat{margin-top:10px;min-height:0;font:800 10px Manrope;letter-spacing:.8px;width:fit-content;border-radius:30px}
+.vital[data-level] .vstat{padding:6px 10px}
+.vital-msg{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--ink)}
+.vital[data-level=ok]{border-color:var(--ink)}
+.vital[data-level=ok] .vstat{background:var(--ink);color:var(--heather-light)}
+.vital[data-level=watch]{border-color:var(--ink-soft);border-style:dashed}
+.vital[data-level=watch] .vstat{background:var(--heather-deep);color:var(--ink)}
+.vital[data-level=alert]{border:2px solid var(--guava);background:rgba(255,79,99,.1)}
+.vital[data-level=alert] .vstat{background:var(--guava);color:var(--ink)}
+.vital.pop{animation:vitalPop .8s 0s var(--ease-roll) both}
+@keyframes vitalPop{from{opacity:.2;transform:translateX(-34px) rotate(-7deg)}to{opacity:1;transform:none}}
+
+.dscan{position:absolute;left:0;right:0;top:0;height:3px;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--guava),transparent);box-shadow:0 0 18px 6px rgba(255,79,99,.5)}
+.vitals-wrap.scanning .dscan{opacity:1;animation:sweep 1.4s ease-in-out forwards}
+.vitals-wrap.scanning .vital{opacity:.7}
+
+.daily-actions{display:flex;gap:10px;align-items:stretch}
+.daily-actions button{margin-top:22px}
+.daily-actions #scanBtn{flex:1}
+.daily-actions .ghost{width:auto;padding:15px 22px;background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.daily-actions .ghost::before{background:var(--heather-deep)}
+
+.daily-score{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;align-items:stretch;margin-top:20px}
+.daily-score .calories{margin:0}
+.week{background:rgba(255,255,255,.35);border:1px solid var(--heather-deep);border-radius:15px;padding:16px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.day-dots{display:flex;gap:8px;flex-wrap:wrap}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:800 11px Manrope;border:1.5px solid var(--ink-soft);color:var(--ink-soft);
+  animation:rollIn .9s var(--ease-roll) both;animation-delay:calc(var(--i) * 90ms)}
+.dot.logged{background:var(--ink);border-color:var(--ink);color:var(--heather-light)}
+.dot.alert{background:var(--guava);border-color:var(--guava);color:var(--ink)}
+.dot.today{box-shadow:0 0 0 3px var(--heather-light),0 0 0 5px var(--ink)}
+
+#dailyResult:not(.hidden){animation:panelRoll .9s var(--ease-roll) both}
+.coach.serious .coach-mood{background:var(--guava)}
+.coach.serious .bubble{border-left:5px solid var(--guava)}
+
+@media(max-width:720px){
+  .daily-score{grid-template-columns:1fr}
+  .daily-actions{flex-direction:column}
+  .daily-actions .ghost{margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .vital,.vital.pop,.dot,.streak,.vitals-wrap.scanning .dscan{animation:none!important}
+}

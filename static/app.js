@@ -112,14 +112,15 @@ if (foodInput) {
 
 
 // ---------- Chef Guava: scolding food coach ----------
-let typeTimer = null;
 let scoldIndex = 0;
 let currentScolds = [];
 
+// Typewriter effect. Each element keeps its own timer so several
+// speech bubbles on the page never interfere with each other.
 function typeInto(el, text) {
-  clearInterval(typeTimer);
-
   if (!el) return;
+
+  clearInterval(el._typeTimer);
 
   if (reduceMotion) {
     el.textContent = text;
@@ -132,12 +133,12 @@ function typeInto(el, text) {
 
   let n = 0;
 
-  typeTimer = setInterval(() => {
+  el._typeTimer = setInterval(() => {
     n += 1;
     el.textContent = text.slice(0, n);
 
     if (n >= text.length) {
-      clearInterval(typeTimer);
+      clearInterval(el._typeTimer);
       el.classList.remove('typing');
     }
   }, 22);

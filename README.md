@@ -12,6 +12,8 @@ Users can upload a meal image or select a sample meal to receive an AI-assisted 
 - AI-assisted meal analysis using the OpenAI API
 - Sample meals for demonstration
 - Basic nutrition insights
+- Chef Guava: a funny food coach that scolds unhealthy meals and says what to change
+- Daily health scan: log oxygen, pulse, blood pressure, temperature, sugar, weight, water, sleep, steps and mood, with a streak
 - Responsive web interface
 
 ## Technology Stack
