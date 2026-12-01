@@ -1,8 +1,4 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-<<<<<<< HEAD
-:root{--green:#1f684d;--lime:#dff2b7;--ink:#172b23;--muted:#718078;--paper:#f7f8f1;--line:#e2e9df}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}.top{height:72px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#fff}.brand{font:800 22px Manrope;color:var(--green)}.top span{color:var(--muted);font-size:13px}main{max-width:1120px;margin:auto;padding:46px 24px}.hero{display:flex;justify-content:space-between;align-items:center;padding:20px 5% 48px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--green)}h1{font:800 clamp(42px,6vw,68px)/1.04 Manrope;margin:14px 0}.hero em{color:var(--green);font-style:normal}.sub{max-width:470px;color:var(--muted);line-height:1.7}.hero-art{width:150px;height:150px;border-radius:45px;background:var(--lime);display:grid;place-items:center;font-size:76px;transform:rotate(8deg)}.layout{display:grid;grid-template-columns:0.9fr 1.1fr;gap:22px}.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 10px 30px #203b2510}h2{font:700 21px Manrope;margin:0 0 22px}.upload{border:1.5px dashed #a8c5b3;background:#f7fbf5;border-radius:16px;min-height:145px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;cursor:pointer;color:var(--green)}.upload-icon{font-size:28px}.upload small,.tiny{font-size:11px;color:var(--muted)}input[type=file]{max-width:220px;font-size:11px}label:not(.upload){display:block;font-size:13px;font-weight:700;margin:19px 0 8px}select{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit}button{width:100%;margin-top:22px;padding:15px;border:0;border-radius:12px;background:var(--green);color:#fff;font:700 14px Manrope;cursor:pointer}button:disabled{opacity:.6}.tiny{line-height:1.5}.result-head,.meal-title,.credits{display:flex;align-items:center;justify-content:space-between}.result-head h2{margin-bottom:0}.status{font-size:10px;font-weight:700;color:var(--green);background:#eaf5e9;padding:7px 10px;border-radius:30px}.empty{text-align:center;padding:62px 10px;color:var(--muted)}.empty div{font-size:50px}.empty h3{color:var(--ink);font:700 17px Manrope}.meal-title h3{font:700 20px Manrope}.tag{font-size:10px;font-weight:700;background:#edf5e8;color:var(--green);padding:8px 10px;border-radius:30px}.calories{background:#f1f7e9;border-radius:15px;padding:18px;margin:10px 0}.calories strong{font:800 38px Manrope;display:block;color:var(--green)}.calories span,.macros span{font-size:12px;color:var(--muted)}.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.macros div{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}.macros b{display:block;font:700 21px Manrope}.insight{padding:14px 0;border-bottom:1px solid var(--line);font-size:13px}.insight p{margin:7px 0 0;color:var(--muted);line-height:1.5}.swap{border:0}.credits{background:#fff9e8;border-radius:12px;padding:14px;color:#805d16}.credits strong{font:800 22px Manrope}.preview-wrap{margin-top:12px}.preview-wrap img{max-height:160px;max-width:100%;border-radius:12px}.hidden{display:none}footer{padding:32px 4%;color:var(--muted);font-size:11px;display:flex;justify-content:space-between}footer span{text-align:right}@media(max-width:720px){.layout{grid-template-columns:1fr}.hero{padding:15px 2% 30px}.hero-art{width:90px;height:90px;font-size:45px;border-radius:28px}.top{padding:0 5%}footer{gap:15px;flex-direction:column}footer span{text-align:left}}
-=======
 
 /* ===== Palette: 60 / 30 / 10 =====
    60%  Pebble Heather  – page background + large surfaces
@@ -202,4 +198,22 @@ footer span{text-align:right}
 @keyframes heroPic{from{opacity:0;transform:scale(.92) rotate(-2deg)}to{opacity:1;transform:none}}
 .insight.fact{border-left:4px solid var(--guava);padding-left:12px}
 @media(prefers-reduced-motion:reduce){.meal-card,.meal-hero{animation:none}}
->>>>>>> b378c9e (final)
+
+/* ---------- Header button (log out) stays small ---------- */
+.auth form{margin:0}
+.auth button{width:auto;margin:0;padding:8px 14px;border-radius:30px;background:var(--guava);color:var(--ink);font:700 13px Manrope}
+.auth button::before{display:none}
+.auth button:hover:not(:disabled){transform:translateY(-2px) rotate(-2deg);color:var(--ink)}
+.auth a.brand,a.brand{text-decoration:none}
+
+/* ---------- Rolling polish ---------- */
+.brand{display:inline-block;transition:transform .8s var(--ease-roll)}
+.brand:hover{transform:translateX(6px) rotate(-3deg)}
+.macros div{animation:cardRoll .8s var(--ease-roll) both}
+.macros div:nth-child(2){animation-delay:.1s}
+.macros div:nth-child(3){animation-delay:.2s}
+.insight,.credits,.calories{animation:panelRoll .8s var(--ease-roll) both}
+.credits strong{display:inline-block;animation:rock 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+  .macros div,.insight,.credits,.calories,.credits strong,.brand{animation:none!important;transition:none}
+}

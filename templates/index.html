@@ -101,7 +101,7 @@
       <div class="meal-picker">
 
         {% for m in meals %}
-          <label class="meal-card"></label>
+          <label class="meal-card" style="--i:{{ loop.index0 }}">
 
             <input
               type="radio"

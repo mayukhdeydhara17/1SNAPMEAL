@@ -1,21 +1,20 @@
-/* Login / signup additions. style.css is untouched; this file only adds new rules. */
+/* Login / signup pages — uses the 60/30/10 palette from style.css
+   60% Pebble Heather (surfaces) · 30% Harbour Ink (text, header) · 10% Guava Shock (accents) */
 
-/* Thin strip above the existing header on the home page */
-.authbar{background:var(--paper);border-bottom:1px solid var(--line)}
-.authbar-in{height:40px;padding:0 7%;display:flex;align-items:center;justify-content:flex-end;gap:14px;font-size:13px}
-.authbar a{color:var(--green);font-weight:600;text-decoration:none}
-.authbar a.pill{background:var(--green);color:#fff;padding:6px 14px;border-radius:30px}
-.authbar span{color:var(--muted)}
-.authbar form{margin:0}
-.authbar button{width:auto;margin:0;padding:6px 14px;border:1px solid var(--line);border-radius:30px;background:#fff;color:var(--green);font:600 13px 'DM Sans',sans-serif;cursor:pointer}
-
-/* Login / signup pages */
 a.brand{text-decoration:none}
-main.auth-main{max-width:460px}
-.auth-panel input:not([type=hidden]){width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
-.auth-panel input:focus{outline:2px solid #a8c5b3;border-color:var(--green)}
+main.auth-main{max-width:460px;padding-top:64px}
+.auth-panel{animation:panelRoll .9s var(--ease-roll) both}
 .auth-panel h2{margin-bottom:8px}
-.field-error{color:#b3261e;font-size:12px;margin:6px 0 0}
-.form-error{background:#fdecea;color:#8a1f17;border-radius:10px;padding:12px;font-size:13px;margin:14px 0 0}
-.auth-switch{text-align:center;font-size:13px;color:var(--muted);margin:18px 0 0}
-.auth-switch a{color:var(--green);font-weight:700}
+.auth-panel input:not([type=hidden]){width:100%;padding:13px;border:1px solid var(--heather-deep);border-radius:10px;background:#f3f0ef;color:var(--ink);font:inherit;transition:transform .4s var(--ease-roll),box-shadow .3s}
+.auth-panel input:focus{outline:2px solid var(--ink);outline-offset:1px;transform:translateY(-2px);box-shadow:0 8px 18px rgba(27,40,56,.12)}
+.auth-panel label{animation:riseIn .7s var(--ease-roll) both}
+.auth-panel input{animation:riseIn .7s .08s var(--ease-roll) both}
+@keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.field-error{color:#a8182e;font-size:12px;font-weight:600;margin:6px 0 0}
+.form-error{background:var(--ink);color:var(--heather-light);border-left:4px solid var(--guava);border-radius:10px;padding:12px;font-size:13px;margin:14px 0 0;animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+.form-error p{margin:2px 0}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+.auth-switch{text-align:center;font-size:13px;color:var(--ink-soft);margin:18px 0 0}
+.auth-switch a{color:var(--ink);font-weight:700;text-decoration:none;background:linear-gradient(var(--guava),var(--guava)) 0 100%/0 2px no-repeat;transition:background-size .5s var(--ease-roll)}
+.auth-switch a:hover{background-size:100% 2px}
+@media(prefers-reduced-motion:reduce){.auth-panel,.auth-panel label,.auth-panel input,.form-error{animation:none}}
