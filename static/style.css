@@ -98,8 +98,8 @@ button:disabled::before{transform:none;animation:btnPulse 1s ease-in-out infinit
 .tag{font-size:10px;font-weight:700;letter-spacing:.5px;background:var(--guava);color:var(--ink);padding:8px 10px;border-radius:30px}
 .calories{background:var(--ink);border-radius:15px;padding:18px;margin:10px 0}
 .calories strong{font:800 38px Manrope;display:block;color:var(--heather-light)}
-.calories span,.macros span{font-size:12px;color:var(--ink-soft)}
-.calories span{color:#aab3c0}
+.calories>span,.macros div>span{font-size:12px;color:var(--ink-soft)}
+.calories>span{color:#aab3c0}
 .macros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .macros div{border:1px solid var(--ink-soft);border-radius:12px;padding:14px;text-align:center;background:rgba(255,255,255,.3)}
 .macros b{display:block;font:700 21px Manrope;color:var(--ink)}
@@ -216,4 +216,38 @@ footer span{text-align:right}
 .credits strong{display:inline-block;animation:rock 3s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){
   .macros div,.insight,.credits,.calories,.credits strong,.brand{animation:none!important;transition:none}
+}
+
+/* ---------- Chef Guava: the scolding food coach ---------- */
+.coach{background:var(--ink);color:var(--heather-light);border-radius:18px;padding:18px;margin:14px 0;
+  box-shadow:0 14px 30px rgba(27,40,56,.22);animation:panelRoll .9s .15s var(--ease-roll) both}
+.coach-top{display:flex;align-items:center;gap:14px}
+.coach .eyebrow{color:#aab3c0;margin:0 0 6px}
+.coach-avatar{flex:none;width:58px;height:58px;border-radius:50%;background:var(--heather-light);display:grid;place-items:center;
+  font-size:30px;animation:coachRoll 1.3s var(--ease-roll) both}
+@keyframes coachRoll{from{opacity:0;transform:translateX(-140px) rotate(-720deg)}to{opacity:1;transform:none}}
+.coach.furious .coach-avatar{animation:coachRoll 1.3s var(--ease-roll) both,fume .5s 1.4s ease-in-out 4}
+@keyframes fume{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-5px) rotate(-8deg)}75%{transform:translateX(5px) rotate(8deg)}}
+.coach.proud .coach-avatar{animation:coachRoll 1.3s var(--ease-roll) both,rock 4s 1.4s ease-in-out infinite}
+.coach-mood{display:inline-block;font:800 10px Manrope;letter-spacing:1px;background:var(--guava);color:var(--ink);padding:5px 10px;border-radius:30px}
+
+.bubble{position:relative;margin:16px 0 4px;padding:14px 16px;border-radius:14px;background:var(--heather-light);color:var(--ink);
+  font-size:14px;font-weight:600;line-height:1.55;min-height:3.4em}
+.bubble::before{content:"";position:absolute;top:-8px;left:22px;border:8px solid transparent;border-top:0;border-bottom-color:var(--heather-light)}
+.bubble.typing::after{content:"▍";margin-left:1px;animation:caret .6s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+
+.coach-sub{margin:18px 0 8px;font:800 10px Manrope;letter-spacing:2px;color:#aab3c0}
+.fixes{list-style:none;margin:0;padding:0;counter-reset:fix;display:grid;gap:8px}
+.fixes li{counter-increment:fix;display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;
+  background:rgba(230,225,223,.08);border-radius:12px;padding:10px 12px;
+  animation:cardRoll .7s var(--ease-roll) both;animation-delay:calc(var(--i) * 140ms + 500ms)}
+.fixes li::before{content:counter(fix);flex:none;width:22px;height:22px;border-radius:50%;background:var(--guava);color:var(--ink);
+  font:800 11px Manrope;display:grid;place-items:center}
+
+.coach .coach-btn{width:auto;margin-top:16px;padding:10px 16px;border-radius:30px;background:var(--heather-light);color:var(--ink);font:700 12px Manrope}
+.coach .coach-btn:hover:not(:disabled){color:var(--ink)}
+.coach .coach-btn:active{transform:rotate(-4deg) scale(.97)}
+@media(prefers-reduced-motion:reduce){
+  .coach,.coach-avatar,.fixes li,.bubble.typing::after{animation:none!important}
 }

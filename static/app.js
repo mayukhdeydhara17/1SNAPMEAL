@@ -110,6 +110,84 @@ if (foodInput) {
   });
 }
 
+
+// ---------- Chef Guava: scolding food coach ----------
+let typeTimer = null;
+let scoldIndex = 0;
+let currentScolds = [];
+
+function typeInto(el, text) {
+  clearInterval(typeTimer);
+
+  if (!el) return;
+
+  if (reduceMotion) {
+    el.textContent = text;
+    el.classList.remove('typing');
+    return;
+  }
+
+  el.textContent = '';
+  el.classList.add('typing');
+
+  let n = 0;
+
+  typeTimer = setInterval(() => {
+    n += 1;
+    el.textContent = text.slice(0, n);
+
+    if (n >= text.length) {
+      clearInterval(typeTimer);
+      el.classList.remove('typing');
+    }
+  }, 22);
+}
+
+function renderCoach(coach) {
+  const box = $('coach');
+
+  if (!box) return;
+
+  if (!coach) {
+    box.classList.add('hidden');
+    return;
+  }
+
+  // Restart the roll-in animations for every new analysis.
+  box.classList.add('hidden');
+  void box.offsetWidth;
+  box.classList.remove('hidden');
+
+  box.classList.remove('proud', 'suspicious', 'furious');
+  box.classList.add(coach.mood || 'suspicious');
+
+  $('coachMood').textContent = `${coach.emoji || ''} ${coach.verdict || ''}`.trim();
+
+  currentScolds = coach.scolds || [];
+  scoldIndex = 0;
+  typeInto($('bubble'), currentScolds[0] || 'Hmm, let me think about that plate...');
+
+  const list = $('fixes');
+  list.textContent = '';
+
+  (coach.fixes || []).forEach((fix, i) => {
+    const li = document.createElement('li');
+    li.textContent = fix;
+    li.style.setProperty('--i', i);
+    list.appendChild(li);
+  });
+
+  const again = $('roastBtn');
+  if (again) again.classList.toggle('hidden', currentScolds.length < 2);
+}
+
+$('roastBtn')?.addEventListener('click', () => {
+  if (!currentScolds.length) return;
+
+  scoldIndex = (scoldIndex + 1) % currentScolds.length;
+  typeInto($('bubble'), currentScolds[scoldIndex]);
+});
+
 function fillReport(data) {
   $('mealName').textContent = data.meal || 'Meal';
   $('tag').textContent = data.tag || 'ESTIMATE';
@@ -149,6 +227,8 @@ function fillReport(data) {
   if ($('credits')) {
     $('credits').textContent = '+10';
   }
+
+  renderCoach(data.coach);
 
   $('empty')?.classList.add('hidden');
 

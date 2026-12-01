@@ -171,6 +171,291 @@ DEMO_MEALS = {
 }
 
 
+
+# --------------------------------------------------
+# CHEF GUAVA - THE SCOLDING (BUT CARING) FOOD COACH
+# --------------------------------------------------
+# Roasts the FOOD, never the person. Funny, short, always ends with
+# concrete things to change.
+
+MOODS = {
+    "BALANCED START": {
+        "mood": "proud", "emoji": "😇", "verdict": "CHEF APPROVES"
+    },
+    "CHECK PORTION": {
+        "mood": "suspicious", "emoji": "🤨", "verdict": "HMMM... SIDE-EYE"
+    },
+    "BETTER TO LIMIT": {
+        "mood": "furious", "emoji": "😤", "verdict": "WE NEED TO TALK"
+    },
+}
+
+COACH = {
+    "chips": {
+        "scolds": [
+            "CHIPS?! That bag is 90% air, 10% regret and 100% sodium. "
+            "Your kidneys are updating their résumé.",
+            "I heard that crunch from across the kitchen. Those chips have "
+            "more salt than the Bay of Bengal. Put the bag down. Slowly.",
+            "Snacking like it's a competitive sport? Your heart just sent "
+            "a strongly worded email."
+        ],
+        "fixes": [
+            "Swap the packet for roasted chana or unsalted makhana: same "
+            "crunch, way less guilt.",
+            "Pour a small bowl and put the bag away. Never eat from the packet.",
+            "Pair it with fruit or curd so you're not just chasing salt.",
+            "Drink a glass of water first. Half of 'hungry' is 'thirsty'."
+        ]
+    },
+    "roti paneer": {
+        "scolds": [
+            "Paneer shining like a disco ball? I see the oil, and I am "
+            "squinting at you.",
+            "That paneer has been swimming in oil. Let it dry off and "
+            "get a job."
+        ],
+        "fixes": [
+            "Ask for less oil and butter, or go for grilled paneer tikka "
+            "instead of rich gravy.",
+            "Add a bowl of sabzi or salad. Half your plate should be veggies.",
+            "Stick to 1-2 whole-wheat rotis, no butter on top."
+        ]
+    },
+    "masala dosa": {
+        "scolds": [
+            "A dosa the size of a cricket bat? Respect. But that "
+            "oil-slicked potato filling is plotting against you.",
+            "Crispy, golden, glistening... the dosa is gorgeous and "
+            "the oil is guilty."
+        ],
+        "fixes": [
+            "Ask for a lighter-oil dosa, or a non-stick one.",
+            "Double the sambar, halve the potato filling.",
+            "Keep the coconut chutney to a small scoop. It's sneaky "
+            "with calories."
+        ]
+    },
+    "chicken curry": {
+        "scolds": [
+            "Chicken curry under a mountain of rice? That rice-to-veg ratio "
+            "is a crime scene.",
+            "I admire the protein. I do NOT admire the vegetable "
+            "ghosting on this plate."
+        ],
+        "fixes": [
+            "Shrink the rice to about one fist-sized portion.",
+            "Add a big salad or sauteed veggies on the side.",
+            "Skim off the shimmering oil layer floating on the curry."
+        ]
+    },
+    "rice dal": {
+        "scolds": [
+            "Rice and dal, a classic! But where are the vegetables? "
+            "Did they ghost you?",
+            "Comfort food, I get it. But a plate this beige needs "
+            "a little colour in its life."
+        ],
+        "fixes": [
+            "Add a sabzi or a cucumber-tomato salad.",
+            "Go half rice, extra dal.",
+            "Try brown rice or mix in millets now and then."
+        ]
+    },
+    "salad": {
+        "scolds": [
+            "Look at you eating leaves like a responsible adult! "
+            "Chef Guava is proud. Slightly suspicious, but proud.",
+            "A salad! Did someone hack your account? Keep going."
+        ],
+        "fixes": [
+            "Add protein like chickpeas, paneer or a boiled egg so you "
+            "aren't starving in an hour.",
+            "Dressing should be a drizzle, not a swimming pool.",
+            "Toss in some nuts or seeds for healthy fats."
+        ]
+    },
+    "idli sambar": {
+        "scolds": [
+            "Steamed, fermented, not fried. Who are you and what did you "
+            "do with the person who ate chips yesterday?",
+            "Idli and sambar? Soft, light, smart. I'm tearing up. "
+            "Quietly. In the pantry."
+        ],
+        "fixes": [
+            "Load the sambar with extra vegetables.",
+            "2-3 idlis plus more sambar beats 6 idlis with chutney.",
+            "Go easy on the ghee or oily podi on top."
+        ]
+    },
+    "poha": {
+        "scolds": [
+            "Poha! Light, tasty and not drowned in oil. I'm weeping "
+            "with pride.",
+            "Flattened rice, flattened excuses. Well done."
+        ],
+        "fixes": [
+            "Add peanuts or sprouts for protein.",
+            "Mix in more veggies: peas, carrots, beans.",
+            "Finish with a squeeze of lemon."
+        ]
+    },
+    "fruit bowl": {
+        "scolds": [
+            "Fruit! Nature's candy, no wrapper required. "
+            "Gold star for you.",
+            "A fruit bowl? Fine, fine, you win today."
+        ],
+        "fixes": [
+            "Add a few nuts or plain curd so it keeps you full longer.",
+            "Pick whole fruit over juice. The fibre is the point.",
+            "Mix colours: the more colours, the more nutrients."
+        ]
+    },
+    "oatmeal": {
+        "scolds": [
+            "Oats and berries? You're making the rest of us look bad.",
+            "Beta-glucan and berries. Is there a halo above "
+            "your breakfast?"
+        ],
+        "fixes": [
+            "Go easy on sugar or honey. Let the berries do the sweet work.",
+            "Add a spoon of seeds or nuts for healthy fats.",
+            "Cook with water or plain milk instead of sweetened mixes."
+        ]
+    }
+}
+
+GENERIC_SCOLDS = {
+    "BALANCED START": [
+        "Well well well, a sensible plate! Chef Guava is "
+        "impressed. Don't let it go to your head.",
+        "Balanced and colourful? Who raised you so well?"
+    ],
+    "CHECK PORTION": [
+        "Hmm. I'm not angry, just... squinting. That plate is "
+        "doing a little too much.",
+        "This meal has main-character energy, but the portion is "
+        "stealing the whole show."
+    ],
+    "BETTER TO LIMIT": [
+        "EXCUSE ME?! That's not a meal, that's a snack with a "
+        "PR team. Your arteries just filed a complaint.",
+        "I'm not mad, I'm disappointed. Okay, I'm a bit mad. "
+        "Mostly at the oil."
+    ]
+}
+
+CONDITION_FIX = {
+    "Diabetes":
+        "Keep the carbs to a modest portion and pair them with fibre "
+        "and protein. Your clinician can tailor this.",
+    "High blood pressure":
+        "Go easy on salt, pickles, papad and packaged sauces. "
+        "Your clinician can tailor this.",
+    "High cholesterol":
+        "Pick baked, steamed or grilled over fried, and add more "
+        "fibre. Your clinician can tailor this."
+}
+
+
+def _num(value):
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return 0
+
+
+def macro_fixes(data):
+    """Generic, macro-driven fixes for meals we have no hand-written list for."""
+    fixes = []
+    fat, carbs = _num(data.get("fat")), _num(data.get("carbs"))
+    protein, kcal = _num(data.get("protein")), _num(data.get("calories"))
+
+    if fat >= 18:
+        fixes.append("Cut the oil or butter, or choose a grilled, baked "
+                     "or steamed version.")
+    if carbs >= 70:
+        fixes.append("Shrink the starchy part (rice, bread, noodles) to "
+                     "about a fist-sized portion.")
+    if protein < 10:
+        fixes.append("Add a protein: dal, beans, egg, curd, paneer "
+                     "or sprouts.")
+    if kcal >= 550:
+        fixes.append("Split it into two portions or share it. "
+                     "Big plates add up quickly.")
+
+    fixes.append("Add a serving of vegetables or salad on the side.")
+    return fixes
+
+
+def build_coach(data, condition, mkey=None):
+    tag = data.get("tag", "CHECK PORTION")
+    mood = dict(MOODS.get(tag, MOODS["CHECK PORTION"]))
+
+    entry = COACH.get(mkey) if mkey else None
+
+    scolds = list(
+        entry["scolds"] if entry
+        else GENERIC_SCOLDS.get(tag, GENERIC_SCOLDS["CHECK PORTION"])
+    )
+
+    fixes = list(entry["fixes"] if entry else macro_fixes(data))
+
+    swap = data.get("swap")
+    if swap and not entry:
+        fixes.insert(0, swap)
+
+    # Keep the health-context tip even when the list is full.
+    if condition in CONDITION_FIX:
+        fixes = fixes[:3] + [CONDITION_FIX[condition]]
+    else:
+        fixes = fixes[:4]
+
+    mood["scolds"] = scolds
+    mood["fixes"] = fixes
+    return mood
+
+
+def ai_coach(data, condition):
+    """Optional: let the model write a fresh roast. Falls back silently."""
+    if not client:
+        return None
+
+    prompt = (
+        "You are Chef Guava, a funny, sassy but caring Indian food coach. "
+        f"Meal: {data.get('meal')}. Approx calories {data.get('calories')}, "
+        f"protein {data.get('protein')}g, carbs {data.get('carbs')}g, "
+        f"fat {data.get('fat')}g. Verdict tag: {data.get('tag')}. "
+        f"Health context: {condition}. "
+        "Roast the FOOD (never the person, never their body or weight) in "
+        "1-2 short, witty sentences. If the meal is healthy, praise it "
+        "jokingly. Then give 3 short, concrete things to change. "
+        "Do not diagnose or prescribe. Return ONLY JSON: "
+        '{"scolds": ["roast one", "roast two", "roast three"], '
+        '"fixes": ["change one", "change two", "change three"]}'
+    )
+
+    response = client.chat.completions.create(
+        model=os.getenv("OPENAI_COACH_MODEL", "gpt-4o-mini"),
+        messages=[{"role": "user", "content": prompt}],
+        max_tokens=350
+    )
+
+    raw = (response.choices[0].message.content or "").strip()
+    raw = raw.removeprefix("```json").removesuffix("```").strip()
+
+    out = json.loads(raw)
+
+    scolds = [s for s in out.get("scolds", []) if isinstance(s, str)][:3]
+    fixes = [s for s in out.get("fixes", []) if isinstance(s, str)][:4]
+
+    if not scolds or not fixes:
+        return None
+
+    return {"scolds": scolds, "fixes": fixes}
+
+
 # --------------------------------------------------
 # MEAL HELPERS
 # --------------------------------------------------
@@ -217,7 +502,7 @@ def rule_analysis(meal, condition):
         "Follow the food guidance provided by your qualified clinician."
     )
 
-    return {
+    result = {
         "meal": item["name"],
         "calories": item["calories"],
         "protein": item["protein"],
@@ -231,6 +516,10 @@ def rule_analysis(meal, condition):
         "source": "Hackathon demo estimates",
         "note": "Nutrition values are illustrative estimates."
     }
+
+    result["coach"] = build_coach(result, condition, mkey)
+
+    return result
 
 
 # --------------------------------------------------
@@ -300,6 +589,18 @@ def ai_analyze(image_path, condition):
     data["source"] = "AI visual estimate"
     data["note"] = "AI estimates may be inaccurate. Verify independently."
     data["image"] = None
+
+    coach = build_coach(data, condition)
+
+    try:
+        fresh = ai_coach(data, condition)
+        if fresh:
+            coach["scolds"] = fresh["scolds"]
+            coach["fixes"] = fresh["fixes"]
+    except Exception:
+        pass
+
+    data["coach"] = coach
 
     return data
 
