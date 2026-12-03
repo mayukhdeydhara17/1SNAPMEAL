@@ -63,11 +63,11 @@ Yet everyday food decisions are still made blindly:
 
 | Step | What happens |
 |---|---|
-| **1. Click Photo** | User uploads a snap of the meal plate. |
-| **2. AI Model Scan** | Recognizes dishes and estimates portion sizes. |
-| **3. Nutrient Match** | Calculates calories, protein, carbs, fat and key nutrients within a range. |
-| **4. Condition Check** | Filters against the user's condition or dietitian prescription. |
-| **5. Health Score** | Awards credit points for healthy choices and verified recovery. |
+| **i. Click Photo** | User uploads a snap of the meal plate. |
+| **ii. AI Model Scan** | Recognizes dishes and estimates portion sizes. |
+| **iii. Nutrient Match** | Calculates calories, protein, carbs, fat and key nutrients within a range. |
+| **iv. Condition Check** | Filters against the user's condition or dietitian prescription. |
+| **v. Health Score** | Awards credit points for healthy choices and verified recovery. |
 
 Each result carries a tag (**Good**, **Average** or **Better Avoided**), the reason, and a suggested swap, in a regional language if chosen.
 
@@ -283,27 +283,4 @@ Biomarker bonuses count only from verified clinical reports. Ranking is anonymou
 git clone https://github.com/Shreejib/SNAPMEAL.git
 cd SNAPMEAL
 
-python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# Linux/macOS:
-# source .venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-Create a `.env` file (see `.env.example`):
-
-```env
-OPENAI_API_KEY=your_key_here
-OPENAI_VISION_MODEL=gpt-4o-mini
-SECRET_KEY=a_long_random_secret
-```
-
-Run the app:
-
-```bash
-flask --app app run
-```
-
-Then open http://127.0.0.1:5000.
+https://1-snapmeal.vercel.app/
