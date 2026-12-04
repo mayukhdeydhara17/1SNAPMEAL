@@ -1,7 +1,5 @@
-<p align="center">
-  <img src="Snapmeal logo with name.jpg" alt="SnapMeal logo" width="260">
-</p>
-# SnapMeal — A Step Towards a Healthier You
+
+# 🍽️ SnapMeal — A Step Towards a Healthier You
 
 **Your Personalized AI Dietitian & Food Mentor, Connected to Your Doctor**
 
