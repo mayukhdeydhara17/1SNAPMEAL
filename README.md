@@ -1,4 +1,7 @@
-# 🍽️ SnapMeal — A Step Towards a Healthier You
+<p align="center">
+  <img src="logo.png" alt="SnapMeal logo" width="260">
+</p>
+# SnapMeal — A Step Towards a Healthier You
 
 **Your Personalized AI Dietitian & Food Mentor, Connected to Your Doctor**
 
