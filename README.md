@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.jpg" alt="SnapMeal logo" width="260">
+  <img src="Snapmeal logo with name.jpg" alt="SnapMeal logo" width="260">
 </p>
 # SnapMeal — A Step Towards a Healthier You
 
